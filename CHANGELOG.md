@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
 ### Changed
 - Documentation: the example configuration must be copied to the config folder
   before it is included; including it from the repository loses your values on
@@ -35,5 +37,6 @@ All notable changes to this project are documented here. The format follows
 - `install.sh`, an example configuration, Moonraker update manager support and a
   full manual.
 
-[Unreleased]: https://github.com/c-mholm/klipper-mesh-correction/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/c-mholm/klipper-mesh-correction/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/c-mholm/klipper-mesh-correction/compare/v0.0.1...v0.1.0
 [0.0.1]: https://github.com/c-mholm/klipper-mesh-correction/releases/tag/v0.0.1
