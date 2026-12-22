@@ -8,7 +8,7 @@ It was written for the [Cartographer3D](https://cartographer3d.com/) probe (Scan
 - **`MESH_CORRECTION_APPLY`** adds that surface to every new scan mesh, so the mesh gets the *shape* of the real bed.
 - **`MESH_CORRECTION_APPLY ZERO=OBJECTS`** also touches the centre of the objects being printed and shifts the corrected mesh to match. This gives the right *level* exactly where the print is.
 
-> Status: in daily use on one Voron Trident 350 (Cartographer V3, plugin 1.11.0, Klipper v0.14.0). Treat everything else as untested and verify your first layers. Issues and reports from other machines are welcome.
+> Status: in use on one Voron Trident 350 (Cartographer V3, plugin 1.11.0, Klipper v0.14.0). The correction map has been in daily use since mid-December 2026. Adaptive mesh with `ZERO=OBJECTS` was verified in real prints on 22 December 2026, at two different spots on the bed (centre shifts −0.011 and −0.016 mm). Treat other machines as untested and verify your first layers. Issues and reports from other machines are welcome.
 
 ---
 
@@ -28,7 +28,8 @@ It was written for the [Cartographer3D](https://cartographer3d.com/) probe (Scan
 12. [Troubleshooting](#troubleshooting)
 13. [Rolling back and uninstalling](#rolling-back-and-uninstalling)
 14. [Limitations](#limitations)
-15. [License](#license)
+15. [Versioning](#versioning)
+16. [License](#license)
 
 ---
 
@@ -308,6 +309,7 @@ Status variables for macros: `printer.mesh_correction.degree`, `printer.mesh_cor
 | `Touch at ... differs ... (limit ...)` | Nozzle or plate dirty, plate changed, or map stale. Clean and retry; if it repeats, measure the map again |
 | First layer uniformly too high/low | That is the Touch offset, not the map. Adjust Z on a first layer and save with `Z_OFFSET_APPLY_PROBE` + `SAVE_CONFIG` |
 | First layer uneven in a pattern | Map stale or measured cold. Measure again at print temperature after a full soak |
+| `Unable to find 3 samples within 0.010mm` at `CARTOGRAPHER_TOUCH_HOME` | Comes from Cartographer, before this module runs. Scattered values (several hundredths) usually mean residue on the nozzle tip, typically when a print starts right after another one. Brushing at a low temperature may not remove it; brush hot (e.g. 220 °C), cool to the Touch temperature, brush again, then Touch |
 | Moonraker shows Klipper "dirty" | The link is not in `~/klipper/.git/info/exclude`; run `./install.sh` again |
 
 ## Rolling back and uninstalling
@@ -329,6 +331,15 @@ Status variables for macros: `printer.mesh_correction.degree`, `printer.mesh_cor
 - It is only as good as the Touch data and the thermal state it was measured in.
 - `ZERO=OBJECTS` uses one point: the centre of the objects' bounding box. If parts sit in opposite corners, that point may be empty plate between them. That is fine, but it is not on a part.
 - Only the Cartographer3D plugin 1.x has been tested.
+
+## Versioning
+
+The project follows [Semantic Versioning](https://semver.org/) and stays on 0.x:
+
+- **0.x.Y** (patch): bug fixes and documentation, nothing to change in your configuration.
+- **0.X.0** (minor): new features or options. If a release requires a change to your configuration, the [changelog](CHANGELOG.md) says so at the top of that version.
+
+Moonraker shows the version as `v0.1.0-3-g1a2b3c4`: the last tag, the number of commits since it, and the commit id. All changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
