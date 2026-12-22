@@ -50,6 +50,12 @@ import logging
 from . import bed_mesh
 
 
+def cmd_link(command):
+    # Mainsail (and Cartographer's own messages) turn <a class="command"> into
+    # a link that copies the command to the console input when clicked.
+    return '<a class="command">%s</a>' % (command,)
+
+
 def terms(degree):
     return [(i, j) for i in range(degree + 1) for j in range(degree + 1 - i)]
 
@@ -147,7 +153,8 @@ class MeshCorrection:
         bm = self.printer.lookup_object('bed_mesh')
         mesh = bm.get_mesh()
         if mesh is None:
-            raise gcmd.error("MESH_CORRECTION_APPLY: no active bed mesh")
+            raise gcmd.error("MESH_CORRECTION_APPLY: no active bed mesh; run "
+                             "%s first" % (cmd_link('BED_MESH_CALIBRATE'),))
         if self.applied_to is mesh:
             raise gcmd.error("MESH_CORRECTION_APPLY: already applied to "
                              "this mesh")
@@ -264,11 +271,12 @@ class MeshCorrection:
         bm = self.printer.lookup_object('bed_mesh')
         mesh = bm.get_mesh()
         if mesh is None:
-            raise gcmd.error("MESH_CORRECTION_MEASURE: run a full "
-                             "BED_MESH_CALIBRATE (scan) first")
+            raise gcmd.error("MESH_CORRECTION_MEASURE: run a full %s "
+                             "(scan) first" % (cmd_link('BED_MESH_CALIBRATE'),))
         if self.applied_to is mesh:
             raise gcmd.error("MESH_CORRECTION_MEASURE: the active mesh is "
-                             "already corrected; run a new scan mesh first")
+                             "already corrected; run a new %s first"
+                             % (cmd_link('BED_MESH_CALIBRATE'),))
         mp = mesh.get_mesh_params()
         tol = 0.5
         if (mp['min_x'] > self.x_range[0] + tol
@@ -277,9 +285,9 @@ class MeshCorrection:
                 or mp['max_y'] < self.y_range[1] - tol):
             raise gcmd.error("MESH_CORRECTION_MEASURE: the mesh (X%.0f-%.0f "
                              "Y%.0f-%.0f) does not cover x_range/y_range; "
-                             "run a full, non-adaptive scan mesh first"
+                             "run a full, non-adaptive %s first"
                              % (mp['min_x'], mp['max_x'], mp['min_y'],
-                                mp['max_y']))
+                                mp['max_y'], cmd_link('BED_MESH_CALIBRATE')))
         nx, ny = self.grid
         nx = gcmd.get_int('GRID_X', nx, minval=3)
         ny = gcmd.get_int('GRID_Y', ny, minval=3)
@@ -341,8 +349,8 @@ class MeshCorrection:
         configfile.set(self.name, 'degree', str(degree))
         configfile.set(self.name, 'coefficients',
                        ", ".join("%.6f" % c for c in coef))
-        gcmd.respond_info("New correction staged. Run SAVE_CONFIG to keep "
-                          "it (Klipper restarts).")
+        gcmd.respond_info("New correction staged. Run %s to keep it "
+                          "(Klipper restarts)." % (cmd_link('SAVE_CONFIG'),))
 
     # --- show --------------------------------------------------------------
     def cmd_SHOW(self, gcmd):
