@@ -109,7 +109,17 @@ cd klipper-mesh-correction
 - Adds the link to Klipper's `.git/info/exclude`. Moonraker then does not report Klipper as "dirty", and Klipper updates leave the link alone.
 - Warns if numpy is missing in `~/klippy-env`.
 
-Then add a `[mesh_correction]` section to `printer.cfg` (see [Configuration](#configuration) and [examples/mesh_correction.cfg](examples/mesh_correction.cfg)). Restart Klipper with:
+Then set up the configuration. The easiest way is to copy the example to your config folder and include the copy:
+
+```bash
+cp ~/klipper-mesh-correction/examples/mesh_correction.cfg ~/printer_data/config/mesh_correction.cfg
+```
+
+Add `[include mesh_correction.cfg]` to `printer.cfg` and adapt the values marked `ADAPT` in the copy (see [Configuration](#configuration)). You can also paste the sections into `printer.cfg` instead.
+
+> Do **not** include `~/klipper-mesh-correction/examples/mesh_correction.cfg` directly. That file belongs to the repository and is replaced on every update, so your values would be lost.
+
+Restart Klipper with:
 
 ```bash
 sudo systemctl restart klipper
@@ -134,7 +144,7 @@ Mainsail and Fluidd will then offer updates. `managed_services: klipper` restart
 
 ## Configuration
 
-A complete commented example is in [examples/mesh_correction.cfg](examples/mesh_correction.cfg). A minimal section:
+A complete commented example is in [examples/mesh_correction.cfg](examples/mesh_correction.cfg); use a copy in your config folder, not the file itself (see [Installation](#installation)). The measured map (`degree`, `coefficients`) is always written to the `SAVE_CONFIG` block at the end of `printer.cfg`, wherever the section lives. A minimal section:
 
 ```ini
 [mesh_correction]
