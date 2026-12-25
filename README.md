@@ -1,5 +1,9 @@
 # klipper-mesh-correction
 
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+[![Klipper extra](https://img.shields.io/badge/Klipper-extra-b12f36)](https://www.klipper3d.org/)
+![Tested with Cartographer V3 and V4](https://img.shields.io/badge/tested%20with-Cartographer%20V3%20%7C%20V4-brightgreen)
+
 A Klipper extra that makes an eddy-current **scan** mesh agree with the real bed surface measured by **nozzle contact** (Touch), and sets the mesh level with one Touch at the centre of each print.
 
 It was written for the [Cartographer3D](https://cartographer3d.com/) probe (Scan + Touch). It works with any mesh size, including adaptive meshes.
