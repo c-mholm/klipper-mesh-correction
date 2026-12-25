@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- README: tested with a Cartographer V4 (experimental firmware and plugin forks);
+  how to start Touch within scan range; new troubleshooting entry for
+  `Cannot set a positive z-offset`.
+
 ## [0.1.0] - 2026-12-22
 
 ### Changed

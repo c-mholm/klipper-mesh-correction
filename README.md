@@ -8,7 +8,7 @@ It was written for the [Cartographer3D](https://cartographer3d.com/) probe (Scan
 - **`MESH_CORRECTION_APPLY`** adds that surface to every new scan mesh, so the mesh gets the *shape* of the real bed.
 - **`MESH_CORRECTION_APPLY ZERO=OBJECTS`** also touches the centre of the objects being printed and shifts the corrected mesh to match. This gives the right *level* exactly where the print is.
 
-> Status: in use on one Voron Trident 350 (Cartographer V3, plugin 1.11.0, Klipper v0.14.0). The correction map has been in daily use since mid-December 2026. Adaptive mesh with `ZERO=OBJECTS` was verified in real prints on 22 December 2026, at two different spots on the bed (centre shifts −0.011 and −0.016 mm). Treat other machines as untested and verify your first layers. Issues and reports from other machines are welcome.
+> Status: in use on one Voron Trident 350 (Cartographer V3, plugin 1.11.0, Klipper v0.14.0). The correction map has been in daily use since mid-December 2026. Adaptive mesh with `ZERO=OBJECTS` was verified in real prints on 22 December 2026, at two different spots on the bed (centre shifts −0.011 and −0.016 mm). On 25 December 2026 it was also verified with a **Cartographer V4** in two six-part first-layer prints (centre shifts −0.008 and +0.016 mm), using the experimental forks described under [Cartographer V4 and experimental Touch firmware](#cartographer-v4-and-experimental-touch-firmware). Treat other machines as untested and verify your first layers. Issues and reports from other machines are welcome.
 
 ---
 
@@ -76,7 +76,7 @@ The coefficients `a_ij` come from `MESH_CORRECTION_MEASURE`:
 
 | | Required | Notes |
 |---|---|---|
-| Probe | Cartographer3D with **Touch** (V3 tested; V4 expected to work) | Scan for the mesh, Touch for the map and the centre touch |
+| Probe | Cartographer3D with **Touch** (V3 tested; V4 tested with experimental firmware only) | Scan for the mesh, Touch for the map and the centre touch |
 | Build plate | Steel sheet the probe can read | The coil must stay fully over steel, so keep the mesh away from the plate edges |
 | Nozzle cleaning | Strongly recommended (brush and a `CLEAN_NOZZLE`-style macro) | Plastic on the nozzle makes Touch read high |
 | Printer | Any Klipper printer with a mesh | Developed on a Voron Trident 350; nothing in the code depends on kinematics |
@@ -86,7 +86,7 @@ The coefficients `a_ij` come from `MESH_CORRECTION_MEASURE`:
 | | Version | Notes |
 |---|---|---|
 | Klipper | tested v0.14.0 | Uses `bed_mesh` and, for `ZERO=OBJECTS`, `exclude_object` |
-| Cartographer3D plugin | tested 1.11.0 (the Python plugin, `cartographer3d-plugin`) | Provides `CARTOGRAPHER_TOUCH_HOME`, `CARTOGRAPHER_TOUCH_PROBE`, adaptive scan meshes |
+| Cartographer3D plugin | tested 1.11.0 (the Python plugin, `cartographer3d-plugin`), and a 1.12.0 beta fork with V4 | Provides `CARTOGRAPHER_TOUCH_HOME`, `CARTOGRAPHER_TOUCH_PROBE`, adaptive scan meshes |
 | numpy | in `~/klippy-env` | Only for `MESH_CORRECTION_MEASURE`. Usually installed already by the Cartographer plugin |
 | Moonraker | optional | For the update manager and object processing |
 | Slicer | optional | Must label objects (Klipper `EXCLUDE_OBJECT_DEFINE`) to use `ZERO=OBJECTS`. OrcaSlicer: *Process → Others → Exclude objects*; PrusaSlicer/SuperSlicer: *Print Settings → Output options → Label objects: Firmware-specific* |
@@ -223,6 +223,23 @@ This is the safety limit for `ZERO=OBJECTS`. Normal shifts are a few hundredths 
 
 `touch_command` must be a G-code command that probes once at the current XY with the nozzle. `touch_result` must point to a status field that holds the resulting Z in the same frame as the Touch home. As an example, `probe:last_z_result` reads Klipper's generic `[probe]` status. This path is untested. Verify it with `MESH_CORRECTION_SHOW` and a careful first measurement.
 
+### Cartographer V4 and experimental Touch firmware
+
+This module works with the official Cartographer firmware and plugin and does not need anything else. The V4 on the development machine runs two **experimental, unofficial** forks with a different Touch detector and extra travel limits: [firmware](https://github.com/c-mholm/MCU-Firmware---Based-on-Klipper) and [plugin](https://github.com/c-mholm/cartographer3d-plugin). Read the warnings there first. The V4 has not been tested here with the official firmware.
+
+With those forks, Touch must start within scan range, about 3 mm above the bed. Go down before every touch:
+
+```ini
+[mesh_correction]
+touch_command:
+    G1 Z3 F600
+    CARTOGRAPHER_TOUCH_PROBE
+```
+
+Do the same before `CARTOGRAPHER_TOUCH_HOME` in `PRINT_START` and `MESH_CORRECTION_CALIBRATE`: move to the zero reference point, then `G1 Z3 F600`. Z must already be homed.
+
+The map belongs to one probe. Measure it again after changing between V3 and V4.
+
 ## Measuring the correction map
 
 Measure again whenever the plate, its side, the bed or the probe mounting changes. Also measure again if scan settings that affect the mesh change, such as axis twist compensation, scan height or temperature compensation. The map describes whatever the scan gets wrong *with the settings used while measuring*.
@@ -308,6 +325,7 @@ Status variables for macros: `printer.mesh_correction.degree`, `printer.mesh_cor
 | `no Touch result` | `touch_command`/`touch_result` do not match your probe, or Touch failed |
 | `Touch at ... differs ... (limit ...)` | Nozzle or plate dirty, plate changed, or map stale. Clean and retry; if it repeats, measure the map again |
 | First layer uniformly too high/low | That is the Touch offset, not the map. Adjust Z on a first layer and save with `Z_OFFSET_APPLY_PROBE` + `SAVE_CONFIG` |
+| `Cannot set a positive z-offset` | Cartographer limits the Touch offset to 0 or below, so the last part of a downward adjustment is not saved. Add the rest in `PRINT_START` after `MESH_CORRECTION_APPLY`, e.g. `SET_GCODE_OFFSET Z=-0.025` |
 | First layer uneven in a pattern | Map stale or measured cold. Measure again at print temperature after a full soak |
 | `Unable to find 3 samples within 0.010mm` at `CARTOGRAPHER_TOUCH_HOME` | Comes from Cartographer, before this module runs. Scattered values (several hundredths) usually mean residue on the nozzle tip, typically when a print starts right after another one. Brushing at a low temperature may not remove it; brush hot (e.g. 220 °C), cool to the Touch temperature, brush again, then Touch |
 | Moonraker shows Klipper "dirty" | The link is not in `~/klipper/.git/info/exclude`; run `./install.sh` again |
